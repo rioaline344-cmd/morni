@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ME Deepti - Private Notes 📝</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #1a0a2e, #0a0015);
+            font-family: 'Segoe UI', 'Quicksand', system-ui, sans-serif;
+            padding: 2rem;
+            color: #ffeae1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #ffeae1;
+            text-shadow: 0 0 20px #ff69b4;
+            margin-bottom: 0.5rem;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+            color: #ffeae1;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            backdrop-filter: blur(6px);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.6);
+        }
+
+        /* Lock Screen */
+        .lock-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+        }
+
+        .lock-icon {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .password-input {
+            width: 300px;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid #cfa88b;
+            background: rgba(65, 55, 65, 0.6);
+            color: #ffeae1;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .unlock-btn {
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+            color: #ffeae1;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .unlock-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.6);
+        }
+
+        .set-password-link {
+            margin-top: 1rem;
+            color: #dfd0be;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Notes Area */
+        .notes-area {
+            display: none;
+        }
+
+        .notes-area.unlocked {
+            display: block;
+        }
+
+        .notes-container {
+            background: rgba(20, 30, 45, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 200, 170, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .note-item {
+            background: rgba(65, 55, 65, 0.4);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 200, 170, 0.2);
+        }
+
+        .note-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #ffeae1;
+        }
+
+        .note-date {
+            font-size: 0.8rem;
+            color: #dfd0be;
+            margin-bottom: 1rem;
+        }
+
+        .note-content {
+            color: #ffeae1;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .add-note-section {
+            background: rgba(20, 30, 45, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 200, 170, 0.3);
+        }
+
+        .add-note-section input,
+        .add-note-section textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: 1px solid #cfa88b;
+            background: rgba(65, 55, 65, 0.6);
+            color: #ffeae1;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .add-note-section textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .add-btn {
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+            color: #ffeae1;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.6);
+        }
+
+        .delete-btn {
+            background: rgba(255, 50, 50, 0.6);
+            border: 1px solid #ff6b6b;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 50, 50, 0.8);
+            transform: scale(1.05);
+        }
+
+        .lock-btn {
+            background: rgba(255, 165, 0, 0.6);
+            border: 1px solid #ffa500;
+            color: #fff;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-left: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .lock-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 165, 0, 0.6);
+        }
+
+        .error-msg {
+            color: #ff6b6b;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='awhi.html'">← Back</button>
+
+    <div class="container">
+        <!-- Lock Screen -->
+        <div class="lock-screen" id="lockScreen">
+            <div class="lock-icon">🔒</div>
+            <h2>Enter Password</h2>
+            <p style="margin-bottom: 1rem; color: #dfd0be;">Your private notes are protected</p>
+            <input type="password" class="password-input" id="passwordInput" placeholder="Enter password">
+            <button class="unlock-btn" onclick="unlockNotes()">Unlock 🔓</button>
+            <p class="error-msg" id="errorMsg"></p>
+            <p class="set-password-link" onclick="setPassword()">First time? Set a password</p>
+        </div>
+
+        <!-- Notes Area -->
+        <div class="notes-area" id="notesArea">
+            <div class="header">
+                <h1>📝 ME Deepti - Private Notes</h1>
+                <p>Your personal space for thoughts and memories</p>
+            </div>
+
+            <div class="notes-container" id="notesContainer">
+                <p style="text-align: center; color: #dfd0be;">No notes yet. Add your first note below!</p>
+            </div>
+
+            <div class="add-note-section">
+                <h3 style="margin-bottom: 1rem;">Add New Note</h3>
+                <input type="text" id="noteTitle" placeholder="Note Title">
+                <textarea id="noteContent" placeholder="Write your note here..."></textarea>
+                <button class="add-btn" onclick="addNote()">Add Note 💖</button>
+                <button class="lock-btn" onclick="lockNotes()">🔒 Lock Notes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let notes = [];
+        let isLocked = true;
+
+        function setPassword() {
+            const password = prompt('Set a new password for your notes:');
+            if (password && password.trim()) {
+                localStorage.setItem('notesPassword', password.trim());
+                alert('Password set successfully! 🔒');
+            }
+        }
+
+        function unlockNotes() {
+            const savedPassword = localStorage.getItem('notesPassword');
+            const inputPassword = document.getElementById('passwordInput').value;
+            
+            if (!savedPassword) {
+                document.getElementById('errorMsg').textContent = 'Please set a password first!';
+                return;
+            }
+            
+            if (inputPassword === savedPassword) {
+                isLocked = false;
+                document.getElementById('lockScreen').style.display = 'none';
+                document.getElementById('notesArea').classList.add('unlocked');
+                loadNotes();
+            } else {
+                document.getElementById('errorMsg').textContent = 'Incorrect password! Try again.';
+            }
+        }
+
+        function lockNotes() {
+            isLocked = true;
+            document.getElementById('lockScreen').style.display = 'flex';
+            document.getElementById('notesArea').classList.remove('unlocked');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('errorMsg').textContent = '';
+        }
+
+        function addNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            
+            if (!title || !content) {
+                alert('Please enter both title and content!');
+                return;
+            }
+
+            const note = {
+                id: Date.now(),
+                title: title,
+                content: content,
+                date: new Date().toLocaleString()
+            };
+
+            notes.push(note);
+            saveNotes();
+            renderNotes();
+            
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+        }
+
+        function deleteNote(id) {
+            if (confirm('Are you sure you want to delete this note?')) {
+                notes = notes.filter(note => note.id !== id);
+                saveNotes();
+                renderNotes();
+            }
+        }
+
+        function saveNotes() {
+            localStorage.setItem('privateNotes', JSON.stringify(notes));
+        }
+
+        function loadNotes() {
+            const savedNotes = localStorage.getItem('privateNotes');
+            if (savedNotes) {
+                notes = JSON.parse(savedNotes);
+                renderNotes();
+            }
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notesContainer');
+            
+            if (notes.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #dfd0be;">No notes yet. Add your first note below!</p>';
+                return;
+            }
+
+            container.innerHTML = notes.map(note => `
+                <div class="note-item">
+                    <div class="note-title">📌 ${note.title}</div>
+                    <div class="note-date">📅 ${note.date}</div>
+                    <div class="note-content">${note.content}</div>
+                    <button class="delete-btn" onclick="deleteNote(${note.id})">🗑️ Delete</button>
+                </div>
+            `).reverse().join('');
+        }
+
+        // Check if password exists on load
+        window.onload = function() {
+            const savedPassword = localStorage.getItem('notesPassword');
+            if (!savedPassword) {
+                document.querySelector('.set-password-link').textContent = 'Set a password to protect your notes';
+            }
+        };
+    </script>
+</body>
+</html>

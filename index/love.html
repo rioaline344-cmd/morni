@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love & Quotes 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #ff9ec4, #ffc4e1, #ffb3d9);
+            font-family: 'Segoe UI', 'Quicksand', system-ui, sans-serif;
+            padding: 2rem;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            color: #fff;
+            text-shadow: 0 0 20px #ff1493;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            backdrop-filter: blur(6px);
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+        }
+
+        /* Gift boxes */
+        .gifts-section {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .gift-box {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #ff6b9d, #c06c84);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .gift-box:hover {
+            transform: translateY(-10px) scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 20, 147, 0.5);
+        }
+
+        .gift-box.opened {
+            animation: giftOpen 0.5s ease;
+        }
+
+        @keyframes giftOpen {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2) rotate(10deg); }
+        }
+
+        /* Quotes section */
+        .quotes-section {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .quotes-section h2 {
+            color: #4a0e4e;
+            text-shadow: 0 2px 5px rgba(255, 255, 255, 0.5);
+        }
+
+        .quote-card {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            text-align: center;
+            font-size: 1.3rem;
+            font-style: italic;
+            color: #4a0e4e;
+            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.5);
+            animation: fadeIn 1s ease;
+            font-weight: 600;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Love letter */
+        .love-letter-section {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .open-letter-btn {
+            background: linear-gradient(135deg, #ff1493, #ff69b4);
+            border: none;
+            color: #fff;
+            padding: 1.2rem 3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 20, 147, 0.4);
+        }
+
+        .open-letter-btn:hover {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 15px 40px rgba(255, 20, 147, 0.6);
+        }
+
+        /* Love letter modal */
+        .letter-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .letter-modal.show {
+            display: flex;
+        }
+
+        .letter-envelope {
+            position: relative;
+            width: 600px;
+            max-width: 90%;
+            animation: envelopeOpen 1s ease;
+        }
+
+        @keyframes envelopeOpen {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1) rotate(10deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .letter-content {
+            background: linear-gradient(135deg, #fff9f0, #ffe4e1);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 3px solid #ff69b4;
+            position: relative;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .letter-content::before {
+            content: '💌';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            font-size: 4rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .letter-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #ff1493;
+            font-size: 2rem;
+            font-weight: 700;
+            text-shadow: 0 2px 5px rgba(255, 20, 147, 0.3);
+        }
+
+        .letter-body {
+            color: #4a0e4e;
+            font-size: 1.1rem;
+            line-height: 1.9;
+            text-align: justify;
+            font-style: italic;
+        }
+
+        .letter-body p {
+            margin-bottom: 1.2rem;
+        }
+
+        .letter-body strong {
+            color: #ff1493;
+            font-size: 1.2rem;
+        }
+
+        .letter-signature {
+            text-align: right;
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            color: #ff1493;
+            font-weight: 600;
+        }
+
+        .close-letter-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 20, 147, 0.8);
+            border: none;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .close-letter-btn:hover {
+            transform: scale(1.2) rotate(90deg);
+            background: rgba(255, 20, 147, 1);
+        }
+
+        /* Falling petals */
+        .petal {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0;
+            pointer-events: none;
+            animation: fallPetal 5s ease-in-out infinite;
+        }
+
+        @keyframes fallPetal {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .delete-btn {
+            background: rgba(255, 50, 50, 0.7);
+            border: none;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 50, 50, 0.9);
+            transform: scale(1.05);
+        }
+
+        /* Floating hearts */
+        .floating-heart {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0;
+            pointer-events: none;
+            animation: floatUp 4s ease-in-out infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(-20px) scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-100px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-200px) scale(0.5);
+            }
+        }
+
+        /* Kiss animation */
+        .kiss-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .kiss-btn {
+            background: linear-gradient(135deg, #ff1493, #ff69b4);
+            border: none;
+            color: #fff;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 20, 147, 0.4);
+        }
+
+        .kiss-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 20, 147, 0.6);
+        }
+
+        .kiss-emoji {
+            font-size: 5rem;
+            display: none;
+            animation: kissAnimation 2s ease;
+        }
+
+        @keyframes kissAnimation {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.5) rotate(360deg); opacity: 1; }
+            100% { transform: scale(1) rotate(720deg); opacity: 1; }
+        }
+
+        .kiss-emoji.show {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='awhi.html'">← Back</button>
+
+    <div class="container">
+        <div class="header">
+            <h1>💖 Love & Quotes 💖</h1>
+            <p style="font-size: 1.2rem;">A special place for our love</p>
+        </div>
+
+        <!-- Gift boxes -->
+        <div class="gifts-section">
+            <div class="gift-box" onclick="openGift(this, '💝')">🎁</div>
+            <div class="gift-box" onclick="openGift(this, '🌹')">🎁</div>
+            <div class="gift-box" onclick="openGift(this, '💍')">🎁</div>
+            <div class="gift-box" onclick="openGift(this, '🎀')">🎁</div>
+        </div>
+
+        <!-- Virtual kiss -->
+        <div class="kiss-container">
+            <button class="kiss-btn" onclick="sendKiss()">💋 Send Virtual Kiss 💋</button>
+            <div class="kiss-emoji" id="kissEmoji">😘💕💖💋</div>
+        </div>
+
+        <!-- Quotes section -->
+        <div class="quotes-section">
+            <h2 style="text-align: center; margin-bottom: 1.5rem;">💕 Our Love Quotes 💕</h2>
+            <div id="quotesContainer">
+                <div class="quote-card">
+                    "You are my today and all of my tomorrows" 💖
+                </div>
+                <div class="quote-card">
+                    "In you, I've found the love of my life and my closest friend" 💕
+                </div>
+                <div class="quote-card">
+                    "Every love story is beautiful, but ours is my favorite" 🌹
+                </div>
+            </div>
+        </div>
+
+        <!-- Love Letter Section -->
+        <div class="love-letter-section">
+            <button class="open-letter-btn" onclick="openLoveLetter()">💌 Open Love Letter 💌</button>
+        </div>
+
+        <!-- Love Letter Modal -->
+        <div class="letter-modal" id="letterModal">
+            <div class="letter-envelope">
+                <div class="letter-content">
+                    <button class="close-letter-btn" onclick="closeLoveLetter()">×</button>
+                    <div class="letter-header">
+                        💖 My Dearest Love 💖
+                    </div>
+                    <div class="letter-body">
+                        <p><strong>Kisi ne pucha ki kon hai wo jisne fir se tumhe andar se hasna sikha dia?</strong></p>
+                        
+                        <p>Mene kaha yuh to naam lena uska jahiz nhi, kyoki wo gulab ki pattiyo ki tarah khushnumaa bhi hai aur khubsurat bhi.</p>
+                        
+                        <p>To kisi ne kaha khubsurat wo kese, wo to sab hote hi hai. To Mene kaha ki lazmi nhi ki sabse me usko maapu.</p>
+                        
+                        <p>Aur khubsurat to suno ki uski kya khubsurati hai jo sirf use hi nhi dikhti.</p>
+                        
+                        <p><strong>To kya khoob khu janab me unke bare me...</strong></p>
+                        
+                        <p>Mere sabdo ki etni aukat kaha ki wo unhe tarse. Mohbbat ke rang me dubi hu syd isiliye unke har ek manjar ko ye mera dil pehchane.</p>
+                        
+                        <p>Wo jo chandni ratt ke mehfil ki pehli chand ki rosani jo ek chote se pathar par bhi pad kar use moti ki tarah chmka deti hai. Bas vesi hi hai unki wo nighaye jo unke chehre ki muskarahat se moti ban beth thi hai.</p>
+                        
+                        <p>Aur kya hi bat kru un hotho ki jinhe dekh kar mere dil ki sajise ishq ko jahir krne ke kabil ho jati hai. Wo hoth jo badlo se barsi hui pehli baris ka aasar dikhate hai.</p>
+                        
+                        <p>Un hotho se nikli hui unke dheeme se lahze ki batte jo dheemi dheemi si fizao ko apni aur kheech leti hai. Wo dheemi dheemi si fijaye jo ek sawere ko khubsurat bnane ke lie behtreen ashq se bhara manjar hai.</p>
+                        
+                        <p>Ek podhe me khili hui pehli kali jo halki si sarmai hui aur komal si angdaiyo ke sath khilti hai. Han usi kali jesi muskurahat hai unki jo unke har ek lahze ko bakhufi niharti hai.</p>
+                        
+                        <p><strong>Too unki muskarahat par sayad kuch kehne ka mann hai...</strong></p>
+                        
+                        <p>Ki wo Noor us chand ka jo khilkhilate hue jagmagata hai. Ki wo Noor us gulab ka jo mehkte hue sawar jata hai. Ha hein vo Noor us samandar ki lehr si jo hosle se lehrati hai. Aur hai wo Noor us naam ka jise har ek aandhi bhi na thod pati hai.</p>
+                        
+                        <p>Aur kya hi khu unke baare me jinhe pane ki khuwahis lie kbhi kbhi beth jaya krte hai. Lekin pana to nhi hai unhe, bas khud se bhi jyada unhe chahna hai taki unhe apne aap se hi mohbbat ho jaye.</p>
+                        
+                        <p><strong>Wo khubsurat etne hai ki mere khwabon ki wadiyo me aake bas rahe...</strong> 💖</p>
+                    </div>
+                    <div class="letter-signature">
+                        With all my love,<br>
+                        Forever Yours 💖
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let quotes = [
+            "You are my today and all of my tomorrows 💖",
+            "In you, I've found the love of my life and my closest friend 💕",
+            "Every love story is beautiful, but ours is my favorite 🌹"
+        ];
+
+        // Create floating hearts
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            const hearts = ['💖', '💕', '💗', '💝', '❤️', '🌹'];
+            heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 4000);
+        }
+
+        setInterval(createFloatingHeart, 500);
+
+        // Open gift
+        function openGift(element, gift) {
+            element.classList.add('opened');
+            element.textContent = gift;
+            
+            setTimeout(() => {
+                element.classList.remove('opened');
+            }, 500);
+        }
+
+        // Send kiss
+        function sendKiss() {
+            const kissEmoji = document.getElementById('kissEmoji');
+            kissEmoji.classList.add('show');
+            
+            setTimeout(() => {
+                kissEmoji.classList.remove('show');
+            }, 2000);
+        }
+
+        // Open love letter
+        function openLoveLetter() {
+            document.getElementById('letterModal').classList.add('show');
+            createPetals();
+        }
+
+        // Close love letter
+        function closeLoveLetter() {
+            document.getElementById('letterModal').classList.remove('show');
+        }
+
+        // Create falling petals
+        function createPetals() {
+            const petals = ['🌸', '🌺', '🌹', '💐', '🌷'];
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const petal = document.createElement('div');
+                    petal.className = 'petal';
+                    petal.textContent = petals[Math.floor(Math.random() * petals.length)];
+                    petal.style.left = Math.random() * 100 + '%';
+                    petal.style.animationDelay = Math.random() * 2 + 's';
+                    document.body.appendChild(petal);
+                    
+                    setTimeout(() => {
+                        petal.remove();
+                    }, 5000);
+                }, i * 200);
+            }
+        }
+
+        // Add quote
+        function addQuote() {
+            const quoteInput = document.getElementById('quoteInput');
+            const quote = quoteInput.value.trim();
+            
+            if (!quote) {
+                alert('Please write a quote first! 💖');
+                return;
+            }
+
+            quotes.push(quote);
+            saveQuotes();
+            renderQuotes();
+            quoteInput.value = '';
+        }
+
+        // Delete quote
+        function deleteQuote(index) {
+            if (confirm('Delete this quote?')) {
+                quotes.splice(index, 1);
+                saveQuotes();
+                renderQuotes();
+            }
+        }
+
+        // Render quotes
+        function renderQuotes() {
+            const container = document.getElementById('quotesContainer');
+            container.innerHTML = quotes.map((quote, index) => `
+                <div class="quote-card">
+                    "${quote}"
+                    <br>
+                    <button class="delete-btn" onclick="deleteQuote(${index})">🗑️ Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Save quotes
+        function saveQuotes() {
+            localStorage.setItem('loveQuotes', JSON.stringify(quotes));
+        }
+
+        // Load quotes
+        window.onload = function() {
+            const savedQuotes = localStorage.getItem('loveQuotes');
+            if (savedQuotes) {
+                quotes = JSON.parse(savedQuotes);
+                renderQuotes();
+            }
+        };
+    </script>
+</body>
+</html>

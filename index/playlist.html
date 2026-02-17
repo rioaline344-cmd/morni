@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Fab Playlist 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #1a0a2e, #0a0015);
+            font-family: 'Segoe UI', 'Quicksand', system-ui, sans-serif;
+            padding: 2rem;
+            color: #ffeae1;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #ffeae1;
+            text-shadow: 0 0 20px #ff69b4;
+            margin-bottom: 1rem;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+            color: #ffeae1;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            backdrop-filter: blur(6px);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.6);
+        }
+
+        .playlist {
+            background: rgba(20, 30, 45, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 200, 170, 0.3);
+            min-height: 300px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 3rem;
+            color: #dfd0be;
+            font-size: 1.2rem;
+        }
+
+        .song-item {
+            background: rgba(65, 55, 65, 0.4);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 200, 170, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .song-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 182, 193, 0.3);
+        }
+
+        .song-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #ffeae1;
+        }
+
+        .song-item iframe {
+            width: 100%;
+            border-radius: 10px;
+            border: none;
+        }
+
+        .yt-thumbnail {
+            position: relative;
+            cursor: pointer;
+            border-radius: 10px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 315px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .yt-thumbnail img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        .yt-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 0, 0, 0.95);
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .yt-thumbnail:hover .yt-play-btn {
+            transform: translate(-50%, -50%) scale(1.15);
+            box-shadow: 0 10px 35px rgba(255, 0, 0, 0.7);
+        }
+
+        .yt-play-btn::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 25px solid white;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            margin-left: 8px;
+        }
+
+        .yt-message {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 0.7rem;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            text-align: center;
+            z-index: 10;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .yt-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 0;
+        }
+
+        .yt-icon {
+            font-size: 6rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .delete-btn {
+            background: rgba(255, 50, 50, 0.6);
+            border: 1px solid #ff6b6b;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 50, 50, 0.8);
+            transform: scale(1.05);
+        }
+
+        .add-song {
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .add-song input {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: 1px solid #cfa88b;
+            background: rgba(65, 55, 65, 0.6);
+            color: #ffeae1;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .add-song input::placeholder {
+            color: #dfd0be;
+        }
+
+        .platform-btns {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .platform-btn {
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+            color: #ffeae1;
+            padding: 0.6rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .platform-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.6);
+        }
+
+        .add-btn {
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+            color: #ffeae1;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='awhi.html'">← Back</button>
+
+    <div class="container">
+        <div class="header">
+            <h1>✨ YOUR FAB PLAYLIST 💖</h1>
+            <p>Add your favorite songs here!</p>
+        </div>
+
+        <div class="playlist" id="playlist">
+            <div class="empty-message">No songs added yet. Add your first song! 🎵</div>
+        </div>
+
+        <div class="add-song">
+            <h3>Add New Song</h3>
+            <p style="margin-bottom: 1rem; color: #dfd0be;">Open YouTube or Spotify, copy the share link, and paste it here</p>
+            
+            <div class="platform-btns">
+                <a href="https://www.youtube.com" target="_blank" class="platform-btn">🎥 Open YouTube</a>
+                <a href="https://open.spotify.com" target="_blank" class="platform-btn">🎵 Open Spotify</a>
+            </div>
+
+            <input type="text" id="songName" placeholder="Song Name (e.g., My Favorite Song)">
+            <input type="text" id="songLink" placeholder="Paste YouTube or Spotify link here">
+            <br><br>
+            <button class="add-btn" onclick="addSong()">Add Song 💖</button>
+            <button class="add-btn" onclick="clearPlaylist()" style="background: rgba(255, 50, 50, 0.6); margin-left: 1rem;">Clear All Songs</button>
+        </div>
+    </div>
+
+    <script>
+        let songs = [];
+
+        function addSong() {
+            const songName = document.getElementById('songName').value.trim();
+            const songLink = document.getElementById('songLink').value.trim();
+            
+            if (!songName || !songLink) {
+                alert('Please enter both song name and link!');
+                return;
+            }
+
+            let embedCode = '';
+            let videoId = '';
+            
+            if (songLink.includes('youtube.com') || songLink.includes('youtu.be')) {
+                if (songLink.includes('youtu.be/')) {
+                    videoId = songLink.split('youtu.be/')[1].split('?')[0];
+                } else if (songLink.includes('youtube.com/watch?v=')) {
+                    videoId = songLink.split('v=')[1].split('&')[0];
+                } else if (songLink.includes('youtube.com/shorts/')) {
+                    videoId = songLink.split('shorts/')[1].split('?')[0];
+                }
+                
+                if (videoId) {
+                    embedCode = '<div class="yt-thumbnail" onclick="window.open(\'' + songLink + '\', \'_blank\')">' +
+                        '<div class="yt-overlay">' +
+                        '<div class="yt-icon">🎬</div>' +
+                        '</div>' +
+                        '<img src="https://img.youtube.com/vi/' + videoId + '/maxresdefault.jpg" ' +
+                        'onerror="this.style.display=\'none\'" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:1;">' +
+                        '<div class="yt-play-btn"></div>' +
+                        '<div class="yt-message">🎥 Click to watch on YouTube</div>' +
+                        '</div>';
+                }
+            }
+            else if (songLink.includes('spotify.com')) {
+                let trackId = '';
+                
+                console.log('Spotify link detected:', songLink);
+                
+                if (songLink.includes('track/')) {
+                    trackId = songLink.split('track/')[1].split('?')[0];
+                    console.log('Track ID:', trackId);
+                    embedCode = '<div style="background: rgba(30, 215, 96, 0.1); padding: 1rem; border-radius: 12px; margin-bottom: 0.5rem;">' +
+                        '<p style="margin-bottom: 0.5rem; color: #1DB954;">🎵 Spotify Player</p>' +
+                        '<iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/' + trackId + '?utm_source=generator" width="100%" height="352" frameBorder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>' +
+                        '<p style="margin-top: 0.5rem; font-size: 0.9rem; color: #dfd0be;">💡 Tip: Click play button and check volume in player</p>' +
+                        '<a href="' + songLink + '" target="_blank" style="display: inline-block; margin-top: 0.5rem; background: #1DB954; color: white; padding: 0.5rem 1rem; border-radius: 20px; text-decoration: none; font-size: 0.9rem;">🎵 Open in Spotify</a>' +
+                        '</div>';
+                } else if (songLink.includes('playlist/')) {
+                    trackId = songLink.split('playlist/')[1].split('?')[0];
+                    embedCode = '<iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/' + trackId + '?utm_source=generator" width="100%" height="380" frameBorder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+                } else if (songLink.includes('album/')) {
+                    trackId = songLink.split('album/')[1].split('?')[0];
+                    embedCode = '<iframe style="border-radius:12px" src="https://open.spotify.com/embed/album/' + trackId + '?utm_source=generator" width="100%" height="380" frameBorder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+                }
+            }
+            
+            if (!embedCode) {
+                alert('Invalid link! Please use a valid YouTube or Spotify link.');
+                return;
+            }
+
+            songs.push({
+                name: songName,
+                link: songLink,
+                embed: embedCode
+            });
+            
+            renderPlaylist();
+            
+            document.getElementById('songName').value = '';
+            document.getElementById('songLink').value = '';
+        }
+
+        function deleteSong(index) {
+            if (confirm('Are you sure you want to delete this song?')) {
+                songs.splice(index, 1);
+                renderPlaylist();
+            }
+        }
+
+        function clearPlaylist() {
+            if (confirm('Are you sure you want to delete ALL songs?')) {
+                songs = [];
+                localStorage.removeItem('playlist');
+                renderPlaylist();
+            }
+        }
+
+        function renderPlaylist() {
+            const playlist = document.getElementById('playlist');
+            
+            if (songs.length === 0) {
+                playlist.innerHTML = '<div class="empty-message">No songs added yet. Add your first song! 🎵</div>';
+            } else {
+                playlist.innerHTML = songs.map(function(song, index) {
+                    return '<div class="song-item">' +
+                        '<div class="song-title">🎵 ' + song.name + '</div>' +
+                        song.embed +
+                        '<button class="delete-btn" onclick="deleteSong(' + index + ')">🗑️ Delete</button>' +
+                        '</div>';
+                }).join('');
+            }
+            
+            localStorage.setItem('playlist', JSON.stringify(songs));
+        }
+
+        window.onload = function() {
+            const savedSongs = localStorage.getItem('playlist');
+            if (savedSongs) {
+                songs = JSON.parse(savedSongs);
+                renderPlaylist();
+            }
+        };
+    </script>
+</body>
+</html>

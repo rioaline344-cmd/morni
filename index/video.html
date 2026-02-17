@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #ff9ec4, #ffc4e1, #ffb3d9);
+            font-family: 'Segoe UI', 'Quicksand', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Back button */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(65, 55, 65, 0.8);
+            border: 1px solid #cfa88b;
+            color: #ffeae1;
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.8);
+        }
+
+        /* Video container */
+        .video-container {
+            position: relative;
+            z-index: 50;
+            width: 400px;
+            max-width: 90%;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+        }
+
+        .video-container video {
+            width: 100%;
+            height: 300px;
+            display: block;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        /* Animated text */
+        .video-text {
+            position: relative;
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            color: #ffeae1;
+            text-shadow: 0 0 15px #ff69b4, 0 2px 8px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            padding: 1rem 2rem;
+            background: rgba(20, 30, 45, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            border: 2px solid rgba(255, 200, 170, 0.6);
+            font-weight: 600;
+            letter-spacing: 1px;
+            animation: heartbeat 1.5s ease-in-out infinite;
+            max-width: 90%;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            10% {
+                transform: scale(1.1);
+            }
+            20% {
+                transform: scale(1);
+            }
+            30% {
+                transform: scale(1.1);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Floating hearts */
+        .heart {
+            position: fixed;
+            font-size: 2.5rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10;
+            animation: floatHeart 4s ease-in-out infinite;
+            color: #ff69b4;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.8);
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(-20px) scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-100px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-200px) scale(0.5);
+            }
+        }
+
+        /* Blinking big hearts */
+        .big-heart {
+            position: fixed;
+            font-size: 6rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10;
+            animation: blinkHeart 2s ease-in-out infinite;
+            color: #ff1493;
+            text-shadow: 0 0 20px rgba(255, 20, 147, 0.9);
+        }
+
+        @keyframes blinkHeart {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            50% {
+                opacity: 0.9;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Half moon */
+        .moon {
+            position: fixed;
+            top: 10%;
+            right: 10%;
+            font-size: 6rem;
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 5;
+            animation: moonGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes moonGlow {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 20px #fff9e6);
+            }
+            50% {
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 40px #fff9e6);
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='awhi.html'">← Back</button>
+
+    <!-- Half moon -->
+    <div class="moon">🌙</div>
+
+    <!-- Video container -->
+    <div class="video-container">
+        <video autoplay loop muted playsinline>
+            <source src="C:\Users\shail\Downloads\downloaded-file.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <!-- Animated text -->
+    <div class="video-text">
+        YOU ARE THE PHOOL OF MY GARDEN TYPE HEART 🌸💖
+    </div>
+
+    <script>
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '💖';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 4000);
+        }
+
+        function createBigHeart() {
+            const bigHeart = document.createElement('div');
+            bigHeart.className = 'big-heart';
+            bigHeart.textContent = '💗';
+            bigHeart.style.left = Math.random() * 80 + 10 + '%';
+            bigHeart.style.top = Math.random() * 80 + 10 + '%';
+            bigHeart.style.animationDelay = Math.random() * 1 + 's';
+            document.body.appendChild(bigHeart);
+            
+            setTimeout(() => {
+                bigHeart.remove();
+            }, 2000);
+        }
+
+        // Create hearts continuously
+        setInterval(createHeart, 300);
+        setInterval(createBigHeart, 800);
+    </script>
+</body>
+</html>

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #0b1a2e, #030614);
+            font-family: 'Segoe UI', 'Quicksand', system-ui, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+            transition: background 1s ease;
+        }
+
+        body.hearts-active {
+            background: radial-gradient(ellipse at top, #1a0a2e, #0a0015);
+        }
+
+        /* Back button */
+        .back-to-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(65, 55, 65, 0.8);
+            border: 1px solid #cfa88b;
+            color: #ffeae1;
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            backdrop-filter: blur(6px);
+            z-index: 300;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .back-to-home.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-home:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.6);
+        }
+
+        /* Button styling */
+        .video-btn {
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+            border-bottom: 6px solid #281f1e;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #f7eadb;
+            padding: 1.1rem 2.6rem;
+            border-radius: 60px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 15px 30px -8px #0a0f1a, 0 0 20px rgba(255, 182, 193, 0.5);
+            transition: all 0.3s linear;
+            backdrop-filter: blur(6px);
+            z-index: 20;
+            position: relative;
+            animation: buttonPopup 2s ease-in-out infinite;
+        }
+
+        .video-btn.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(0);
+        }
+
+        @keyframes buttonPopup {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 15px 30px -8px #0a0f1a, 0 0 20px rgba(255, 182, 193, 0.5);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 20px 40px -8px #0a0f1a, 0 0 40px rgba(255, 182, 193, 0.8);
+            }
+        }
+
+        .video-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 20px 50px -8px #0a0f1a, 0 0 50px rgba(255, 182, 193, 1);
+        }
+
+        .video-btn:active {
+            transform: translateY(5px) scale(1.05);
+            border-bottom-width: 2px;
+        }
+
+        /* Don't Click Button */
+        .dont-click-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 50, 50, 0.7);
+            border: 2px solid #ff0000;
+            border-bottom: 4px solid #8b0000;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(6px);
+            z-index: 20;
+            animation: warningPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% {
+                transform: translateX(-50%) scale(1);
+                box-shadow: 0 10px 25px rgba(255, 0, 0, 0.4);
+            }
+            50% {
+                transform: translateX(-50%) scale(1.05);
+                box-shadow: 0 15px 35px rgba(255, 0, 0, 0.7);
+            }
+        }
+
+        .dont-click-btn:hover {
+            transform: translateX(-50%) scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 0, 0, 0.8);
+        }
+
+        .dont-click-btn:active {
+            transform: translateX(-50%) translateY(3px) scale(1.05);
+            border-bottom-width: 2px;
+        }
+
+        /* Sliding video from bottom */
+        .slide-video {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%) translateY(150%);
+            width: 350px;
+            max-width: 90%;
+            max-height: 300px;
+            z-index: 200;
+            transition: transform 0.6s cubic-bezier(0.21, 1.11, 0.38, 1.09);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .slide-video.active {
+            transform: translate(-50%, -50%) translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .slide-video video {
+            width: 100%;
+            height: auto;
+            max-height: 300px;
+            display: block;
+            border-radius: 20px;
+            object-fit: cover;
+        }
+
+        /* Animated text below video */
+        .animated-text {
+            position: fixed;
+            top: 82%;
+            left: 50%;
+            transform: translate(-50%, -50%) translateY(150%);
+            font-size: 1.8rem;
+            color: #ffeae1;
+            text-shadow: 0 0 10px #b1d4ff, 0 2px 8px rgba(0, 0, 0, 0.8);
+            z-index: 201;
+            text-align: center;
+            padding: 1rem 2rem;
+            background: rgba(20, 30, 45, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            border: 1px solid rgba(255, 200, 170, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.8s cubic-bezier(0.21, 1.11, 0.38, 1.09) 0.3s;
+            max-width: 90%;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .animated-text.active {
+            transform: translate(-50%, -50%) translateY(0);
+            opacity: 1;
+            visibility: visible;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: translate(-50%, -50%) translateY(0) scale(1);
+            }
+            10% {
+                transform: translate(-50%, -50%) translateY(0) scale(1.1);
+            }
+            20% {
+                transform: translate(-50%, -50%) translateY(0) scale(1);
+            }
+            30% {
+                transform: translate(-50%, -50%) translateY(0) scale(1.1);
+            }
+            40% {
+                transform: translate(-50%, -50%) translateY(0) scale(1);
+            }
+        }
+
+        /* Floating hearts */
+        .heart {
+            position: fixed;
+            font-size: 2.5rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+            animation: floatHeart 4s ease-in-out infinite;
+            color: #ff69b4;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.8);
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(-20px) scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-100px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-200px) scale(0.5);
+            }
+        }
+
+        /* Blinking big hearts */
+        .big-heart {
+            position: fixed;
+            font-size: 6rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+            animation: blinkHeart 2s ease-in-out infinite;
+            color: #ff1493;
+            text-shadow: 0 0 20px rgba(255, 20, 147, 0.9);
+        }
+
+        @keyframes blinkHeart {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            50% {
+                opacity: 0.9;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Sparkling stars */
+        .star {
+            position: fixed;
+            font-size: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 5;
+            animation: sparkle 3s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.5) rotate(180deg);
+            }
+        }
+
+        /* Initial small hearts before button click */
+        .initial-heart {
+            position: fixed;
+            font-size: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 5;
+            animation: sparkle 3s ease-in-out infinite;
+        }
+
+        /* Half moon */
+        .moon {
+            position: fixed;
+            top: 10%;
+            right: 10%;
+            font-size: 6rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 5;
+            transition: opacity 1s ease;
+        }
+
+        .moon.active {
+            opacity: 0.9;
+            animation: moonGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes moonGlow {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 20px #fff9e6);
+            }
+            50% {
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 40px #fff9e6);
+            }
+        }
+
+        /* Initial moon before button click */
+        .initial-moon {
+            position: fixed;
+            top: 10%;
+            right: 10%;
+            font-size: 6rem;
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 5;
+            animation: moonGlow 4s ease-in-out infinite;
+        }
+
+        /* Header Button */
+        .header-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 0.9rem;
+            color: #ffeae1;
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+            border-bottom: 3px solid #281f1e;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px -5px #0a0f1a, 0 0 10px rgba(255, 182, 193, 0.3);
+            backdrop-filter: blur(6px);
+            z-index: 25;
+            font-weight: 600;
+            animation: headerPulse 2.5s ease-in-out infinite;
+            transition: all 0.3s ease;
+        }
+
+        .notes-btn {
+            position: fixed;
+            top: 20px;
+            left: 320px;
+            font-size: 0.9rem;
+            color: #ffeae1;
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+            border-bottom: 3px solid #281f1e;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px -5px #0a0f1a, 0 0 10px rgba(255, 182, 193, 0.3);
+            backdrop-filter: blur(6px);
+            z-index: 25;
+            font-weight: 600;
+            animation: headerPulse 2.5s ease-in-out infinite;
+            transition: all 0.3s ease;
+        }
+
+        .love-btn {
+            position: fixed;
+            top: 20px;
+            left: 520px;
+            font-size: 0.9rem;
+            color: #ffeae1;
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+            border-bottom: 3px solid #281f1e;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px -5px #0a0f1a, 0 0 10px rgba(255, 182, 193, 0.3);
+            backdrop-filter: blur(6px);
+            z-index: 25;
+            font-weight: 600;
+            animation: headerPulse 2.5s ease-in-out infinite;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes headerPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 8px 15px -5px #0a0f1a, 0 0 10px rgba(255, 182, 193, 0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 10px 20px -5px #0a0f1a, 0 0 20px rgba(255, 182, 193, 0.6);
+            }
+        }
+
+        .header-btn:hover, .notes-btn:hover, .love-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 25px -5px #0a0f1a, 0 0 25px rgba(255, 182, 193, 0.8);
+        }
+
+        .header-btn:active, .notes-btn:active, .love-btn:active {
+            transform: translateY(2px) scale(1.05);
+            border-bottom-width: 1px;
+        }
+
+        .header-btn.hidden, .notes-btn.hidden, .love-btn.hidden {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+
+        /* ✨✨ STARFIELD ANIMATION – tiny dots & twinkling */
+        .stars, .twinkling {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+            z-index: 0;
+            transition: opacity 1s ease;
+        }
+
+        body.hearts-active .stars,
+        body.hearts-active .twinkling,
+        body.hearts-active .glow,
+        body.hearts-active .shooting-star {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .stars {
+            background: transparent url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48Y2lyY2xlIGN4PSI2IiBjeT0iMTQiIHI9IjEiIGZpbGw9IndoaXRlIiBvcGFjaXR5PSIwLjgiLz48Y2lyY2xlIGN4PSIxNjAiIGN5PSI4MCIgcj0iMS41IiBmaWxsPSIjZmZkZWIiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iMjAwIiByPSIxLjIiIGZpbGw9IiNmZmZmZjAiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjI1MCIgY3k9IjUwIiByPSIxLjgiIGZpbGw9IndoaXRlIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIyNzAiIHI9IjEiIGZpbGw9IiNmZmUwYjAiLz48Y2lyY2xlIGN4PSIxMjAiIGN5PSIxNjAiIHI9IjEuNCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC42Ii8+PC9zdmc+');
+            background-size: 300px 300px;
+            animation: starsMove 120s linear infinite;
+            opacity: 0.8;
+        }
+
+        .twinkling {
+            background: transparent url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48Y2lyY2xlIGN4PSI5MCIgY3k9IjQwIiByPSIyIiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxODAiIHI9IjIuMiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC40Ii8+PC9zdmc+');
+            background-size: 300px 300px;
+            animation: twinkle 4s infinite alternate;
+        }
+
+        @keyframes starsMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-150px, -80px); }
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; }
+            100% { opacity: 0.9; }
+        }
+
+        /* extra floating soft glow */
+        .glow {
+            position: fixed;
+            width: 70vmax;
+            height: 70vmax;
+            background: radial-gradient(circle at 30% 50%, rgba(180, 220, 255, 0.15), transparent 70%);
+            top: 10%;
+            left: 20%;
+            filter: blur(50px);
+            z-index: 0;
+            animation: slowGlow 16s infinite alternate;
+        }
+
+        @keyframes slowGlow {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        /* ---------- main card: peaceful glass ---------- */
+        .flower-card {
+            position: relative;
+            z-index: 20;
+            max-width: 550px;
+            width: 100%;
+            background: rgba(20, 30, 45, 0.3);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 240, 200, 0.25);
+            border-radius: 70px 70px 50px 50px;
+            padding: 3rem 2rem 5rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 215, 200, 0.2) inset;
+            text-align: center;
+            color: #fae9d5;
+        }
+
+        .title {
+            font-size: 2.4rem;
+            letter-spacing: 2px;
+            font-weight: 400;
+            text-shadow: 0 0 10px #b1d4ff, 0 0 25px #b0daf0;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 3rem;
+            color: #dfd0be;
+        }
+
+        /* center flower (always visible) + hand */
+        .flower-hand {
+            font-size: 8rem;
+            line-height: 1.2;
+            margin: 20px 0 10px;
+            filter: drop-shadow(0 10px 18px #9ac7ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .hand {
+            font-size: 5rem;
+            animation: restHand 3s infinite ease;
+        }
+
+        @keyframes restHand {
+            0%,100% { transform: rotate(0deg) translateY(0); }
+            50% { transform: rotate(3deg) translateY(-4px); }
+        }
+
+        .big-flower {
+            font-size: 7rem;
+            animation: flowerWave 4s infinite alternate;
+        }
+
+        @keyframes flowerWave {
+            0% { transform: rotate(-3deg) scale(1); }
+            100% { transform: rotate(3deg) scale(1.08); }
+        }
+
+        /* name tag */
+        .name {
+            font-size: 2.6rem;
+            background: rgba(255, 230, 210, 0.2);
+            padding: 0.5rem 2rem;
+            border-radius: 70px;
+            display: inline-block;
+            margin: 15px 0 25px;
+            border: 2px solid rgba(255, 200, 170, 0.5);
+            backdrop-filter: blur(4px);
+            color: #ffeae1;
+            text-shadow: 0 2px 6px #50382b;
+            box-shadow: 0 8px 18px #0000002e;
+        }
+
+        /* BUTTON to call panda */
+        .gift-btn {
+            background: #423b3a;
+            border: none;
+            border-bottom: 6px solid #281f1e;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #f7eadb;
+            padding: 1.1rem 2.6rem;
+            border-radius: 60px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 15px 30px -8px #0a0f1a;
+            transition: all 0.08s linear;
+            margin: 30px 0 20px;
+            backdrop-filter: blur(6px);
+            background: rgba(65, 55, 65, 0.6);
+            border: 1px solid #cfa88b;
+        }
+
+        .gift-btn:active {
+            transform: translateY(5px);
+            border-bottom-width: 2px;
+        }
+
+        /* panda slider (hidden until button) */
+        .panda-slider {
+            position: relative;
+            width: 100%;
+            height: 130px;
+            overflow: hidden;
+            margin-top: 20px;
+            border-radius: 80px 80px 30px 30px;
+            pointer-events: none;  /* button still clickable */
+        }
+
+        .panda-emerges {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(100%); /* hidden below */
+            font-size: 7rem;
+            line-height: 1;
+            filter: drop-shadow(0 0 20px #ffe7b0);
+            transition: transform 0.4s cubic-bezier(0.21, 1.11, 0.38, 1.09);
+            width: 100%;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .panda-emerges.active {
+            transform: translateX(-50%) translateY(0);  /* slide up */
+        }
+
+        /* after giving flower, panda goes back (we remove class) */
+        .flower-gift-message {
+            font-size: 1.5rem;
+            min-height: 3rem;
+            color: #f5dbbc;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 50px;
+            padding: 0.7rem;
+            margin: 1rem 0 0;
+            border: 1px solid #ba9f8d4d;
+            transition: 0.2s;
+        }
+
+        /* reset / change name double tap (optional) */
+        .name-edit-hint {
+            font-size: 0.9rem;
+            margin-top: 15px;
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        /* extra shine */
+        .shooting-star {
+            position: fixed;
+            top: 10%;
+            left: -10%;
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255,255,255,0), white, rgba(255,255,255,0));
+            transform: rotate(25deg);
+            filter: blur(2px);
+            animation: shoot 12s infinite ease-in;
+            z-index: 5;
+            opacity: 0.6;
+        }
+
+        @keyframes shoot {
+            0% { left: -10%; top: 10%; opacity: 0;}
+            10% { opacity: 1; }
+            20% { left: 120%; top: 30%; opacity: 0;}
+            100% { left: 120%; top: 30%; opacity: 0;}
+        }
+    </style>
+</head>
+<body>
+    <!-- star layers & moving particles -->
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+    <div class="glow"></div>
+    <div class="shooting-star"></div>
+
+    <!-- Back button (hidden initially) -->
+    <button class="back-to-home" id="backBtn">← Back</button>
+
+    <!-- Initial moon (visible before button click) -->
+    <div class="initial-moon">🌙</div>
+
+    <!-- Header Button -->
+    <button class="header-btn" id="headerBtn">✨ YOUR FAB PLAYLIST ✨</button>
+
+    <!-- Notes Button -->
+    <button class="notes-btn" id="notesBtn">📝 ME Deepti</button>
+
+    <!-- Love Button -->
+    <button class="love-btn" id="loveBtn">💖 HANIKARAK 💖</button>
+
+    <!-- Button to trigger slide animation -->
+    <button class="video-btn" id="slideBtn">💖 HEY CUTIE 💖</button>
+
+    <!-- Don't Click Button (footer) -->
+    <button class="dont-click-btn" id="dontClickBtn">⚠️ DON'T CLICK ⚠️</button>
+
+    <!-- Sliding video from bottom -->
+    <div class="slide-video" id="slideVideo">
+        <video loop muted autoplay>
+            <source src="C:\Users\shail\Downloads\downloaded-file.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <!-- Animated text below video -->
+    <div class="animated-text" id="animatedText">
+        YOU ARE THE PHOOL OF MY LITTLE LITTLE GARDEN TYPE HEART 🌸💖
+    </div>
+
+
+    <script>
+        const slideBtn = document.getElementById('slideBtn');
+        const slideVideo = document.getElementById('slideVideo');
+        const animatedText = document.getElementById('animatedText');
+        const moon = document.getElementById('moon');
+        const initialMoon = document.querySelector('.initial-moon');
+        const headerBtn = document.getElementById('headerBtn');
+        const notesBtn = document.getElementById('notesBtn');
+        const loveBtn = document.getElementById('loveBtn');
+        const dontClickBtn = document.getElementById('dontClickBtn');
+        const backBtn = document.getElementById('backBtn');
+        const videoElement = slideVideo.querySelector('video');
+        let hasPlayed = false;
+
+        // Header button click - open playlist page
+        headerBtn.addEventListener('click', function() {
+            window.location.href = 'playlist.html';
+        });
+
+        // Notes button click - open notes page
+        notesBtn.addEventListener('click', function() {
+            window.location.href = 'notes.html';
+        });
+
+        // Love button click - open love quotes page
+        loveBtn.addEventListener('click', function() {
+            window.location.href = 'love.html';
+        });
+
+        // Don't click button - open secret page
+        dontClickBtn.addEventListener('click', function() {
+            window.location.href = 'secret.html';
+        });
+
+        // Back button click - reload page
+        backBtn.addEventListener('click', function() {
+            location.reload();
+        });
+
+        // Create initial stars before button click
+        function createInitialStar() {
+            const heart = document.createElement('div');
+            heart.className = 'initial-heart';
+            const heartTypes = ['💗', '💓', '💕', '💝', '❤️'];
+            heart.textContent = heartTypes[Math.floor(Math.random() * heartTypes.length)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 3000);
+        }
+
+        // Start creating hearts immediately - more frequently
+        setInterval(createInitialStar, 200);
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '💖';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 4000);
+        }
+
+        function createBigHeart() {
+            const bigHeart = document.createElement('div');
+            bigHeart.className = 'big-heart';
+            bigHeart.textContent = '💗';
+            bigHeart.style.left = Math.random() * 80 + 10 + '%';
+            bigHeart.style.top = Math.random() * 80 + 10 + '%';
+            bigHeart.style.animationDelay = Math.random() * 1 + 's';
+            document.body.appendChild(bigHeart);
+            
+            setTimeout(() => {
+                bigHeart.remove();
+            }, 2000);
+        }
+
+        function createStar() {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.textContent = '✨';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(star);
+            
+            setTimeout(() => {
+                star.remove();
+            }, 3000);
+        }
+
+        slideBtn.addEventListener('click', function() {
+            // Open video page
+            window.location.href = 'video.html';
+        });
+    </script>
+
+    <!-- extra spark (additional floating stars via style) -->
+    <style>
+        /* generate some random spark dots with animation */
+        .stars::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(2px 2px at 30px 80px, white, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 90px 240px, #ffefc0, rgba(0,0,0,0)),
+                        radial-gradient(3px 3px at 180px 130px, #ffe0f0, transparent),
+                        radial-gradient(1px 1px at 250px 300px, #ffffff, transparent);
+            background-repeat: no-repeat;
+            opacity: 0.5;
+            animation: sparkleRand 8s infinite alternate;
+        }
+        @keyframes sparkleRand {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.9; }
+        }
+        /* shooting star second */
+        .shooting-star:nth-child(4) {
+            top: 70%;
+            left: -20%;
+            animation: shoot 18s infinite 5s;
+            width: 170px;
+        }
+    </style>
+</body>
+</html>
